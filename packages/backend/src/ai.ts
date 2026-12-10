@@ -23,6 +23,24 @@ interface CallAIOptions {
 const RETRYABLE_STATUSES = new Set([408, 429, 500, 502, 503, 504])
 const DEFAULT_MAX_RETRIES = 4
 const BASE_RETRY_MS = 1000
+const GEMINI_MODELS = ['gemini-3.1-flash-lite', 'gemini-3.5-flash-lite'] as const
+
+/**
+ * Gemini returns a per-day free-tier quota error that will never recover by
+ * retrying the same model. Detect it so we can fall back to the next model.
+ */
+function isGeminiDailyQuotaText(text: string): boolean {
+  return /per.?day|daily/i.test(text)
+}
+
+function isGeminiUnavailableText(text: string): boolean {
+  return /503|unavailable|high demand|overloaded/i.test(text)
+}
+
+function isGeminiModelFallbackError(error: unknown): boolean {
+  const message = error instanceof Error ? error.message : String(error)
+  return /quota|resource_exhausted|429/i.test(message) || isGeminiUnavailableText(message)
+}
 
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms))
@@ -102,8 +120,9 @@ async function fetchWithRetry(options: {
   headers: Record<string, string>
   body: string
   maxRetries: number
+  shouldRetry?: (status: number, bodyText: string, attempt: number) => boolean
 }): Promise<{ status: number; text: string }> {
-  const { provider, url, headers, body, maxRetries } = options
+  const { provider, url, headers, body, maxRetries, shouldRetry } = options
 
   for (let attempt = 0; ; attempt++) {
     // Gemini free tier is ~15 RPM. 60s / 15 = 4s. Add a small buffer (4100ms).
@@ -120,7 +139,7 @@ async function fetchWithRetry(options: {
     if (res.ok) return { status: res.status, text }
 
     const label = provider === 'gemini' ? 'Gemini' : provider === 'openai' ? 'OpenAI' : 'Anthropic'
-    const isRetryable = RETRYABLE_STATUSES.has(res.status)
+    const isRetryable = RETRYABLE_STATUSES.has(res.status) && (shouldRetry?.(res.status, text, attempt) ?? true)
 
     if (!isRetryable || attempt >= maxRetries) {
       throw new Error(`${label} API error (HTTP ${res.status}): ${text}`)
@@ -130,8 +149,9 @@ async function fetchWithRetry(options: {
     if (delay === undefined || delay < 1000) {
       delay = Math.min(BASE_RETRY_MS * 2 ** attempt, 30000) + Math.floor(Math.random() * 250)
     }
+    const reason = res.status === 429 ? 'rate-limited' : 'temporarily unavailable'
     console.log(
-      `⚠️ ${label} rate-limited (HTTP ${res.status}), retrying in ${Math.round(delay/60)}s (attempt ${attempt + 1}/${maxRetries})`,
+      `⚠️ ${label} ${reason} (HTTP ${res.status}), retrying in ${Math.round(delay / 1000)}s (attempt ${attempt + 1}/${maxRetries})`,
     )
     await sleep(delay)
   }
@@ -144,22 +164,46 @@ export async function callAI({ provider, apiKey, prompt, system, maxRetries = DE
 
   // 1. Google Gemini
   if (provider === 'gemini') {
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent?key=${apiKey}`
-    const { text } = await fetchWithRetry({
-      provider,
-      url,
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        ...(system ? { systemInstruction: { parts: [{ text: system }] } } : {}),
-        contents: [{ role: 'user', parts: [{ text: prompt }] }],
-      }),
-      maxRetries,
-    })
+    let lastError: unknown
 
-    const data = JSON.parse(text) as GeminiResponse
-    const content = data?.candidates?.[0]?.content?.parts?.[0]?.text
-    if (!content) throw new Error('Empty response from Gemini API')
-    return content
+    for (let index = 0; index < GEMINI_MODELS.length; index++) {
+      const model = GEMINI_MODELS[index]
+      const nextModel = GEMINI_MODELS[index + 1]
+      const isLastModel = index === GEMINI_MODELS.length - 1
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`
+
+      try {
+        const { text } = await fetchWithRetry({
+          provider,
+          url,
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            ...(system ? { systemInstruction: { parts: [{ text: system }] } } : {}),
+            contents: [{ role: 'user', parts: [{ text: prompt }] }],
+          }),
+          maxRetries,
+          shouldRetry: (_status, bodyText, attempt) => {
+            // A daily free-tier quota will not recover by retrying the same model.
+            if (isGeminiDailyQuotaText(bodyText)) return false
+            // If the primary model is overloaded, try the fallback model instead
+            // of spending the whole retry budget on it. The fallback gets one retry.
+            if (isGeminiUnavailableText(bodyText)) return isLastModel && attempt < 1
+            return true
+          },
+        })
+
+        const data = JSON.parse(text) as GeminiResponse
+        const content = data?.candidates?.[0]?.content?.parts?.[0]?.text
+        if (!content) throw new Error('Empty response from Gemini API')
+        return content
+      } catch (error) {
+        lastError = error
+        if (!nextModel || !isGeminiModelFallbackError(error)) throw error
+        console.warn(`⚠️ Gemini request failed on ${model}; falling back to ${nextModel}`)
+      }
+    }
+
+    throw lastError
   }
 
   // 2. OpenAI
