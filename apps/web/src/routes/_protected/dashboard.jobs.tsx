@@ -2,12 +2,12 @@ import { createFileRoute } from '@tanstack/react-router'
 import { InboundsFeed } from '#/components/dashboard/InboundsFeed'
 import { validateProjectSearch } from '#/lib/project-search'
 
-export const Route = createFileRoute('/_protected/dashboard/inbounds')({
+export const Route = createFileRoute('/_protected/dashboard/jobs')({
   validateSearch: validateProjectSearch,
-  component: InboundsPage,
+  component: JobsPage,
 })
 
-function InboundsPage() {
+function JobsPage() {
   const { projectId } = Route.useSearch()
   return <InboundsFeed activeProjectId={projectId ?? ''} />
 }

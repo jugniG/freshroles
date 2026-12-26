@@ -326,18 +326,11 @@ async function fetchWithChannelFallback(
   keyword: string,
   timeParam: string,
 ): Promise<RawRedditPost[]> {
-  for (let round = 0; round < 4; round++) {
+  // Try each currently available channel once — never sleep 35s inside a request/scan loop.
+  for (let round = 0; round < 2; round++) {
     const channel = pickAvailableChannel()
-
     if (!channel) {
-      const waitMs = earliestRecoveryMs()
-      if (waitMs === null) return []
-      if (waitMs > 0) {
-        const capped = Math.min(waitMs, MAX_WAIT_MS)
-        console.log(`[RedditFetch] 🟠 Both channels rate-limited - waiting ${Math.round(capped / 1000)}s`)
-        await new Promise((resolve) => setTimeout(resolve, capped))
-        continue
-      }
+      console.log(`[RedditFetch] 🟠 Skipping r/${cleanSub} "${keyword}" (both channels rate-limited)`)
       return []
     }
 
@@ -348,9 +341,15 @@ async function fetchWithChannelFallback(
         : await fetchRedditSearchRSS(cleanSub, keyword, timeParam)
 
     if (result.kind === 'ok') return result.posts
-    if (result.kind === 'not_found') return [] // sub doesn't exist - RSS won't help
+    if (result.kind === 'not_found') return []
 
-    // blocked / error → try the other channel next iteration
+    // If json returned 403/429 (blocked), cool it down so subsequent combos skip straight to RSS.
+    if (result.kind === 'blocked' && channel === 'json' && channels.json.blockedUntil <= Date.now()) {
+      channels.json.blockedUntil = Date.now() + DEFAULT_RESET_MS
+    }
+    if (result.kind === 'blocked' && channel === 'rss' && channels.rss.blockedUntil <= Date.now()) {
+      channels.rss.blockedUntil = Date.now() + DEFAULT_RESET_MS
+    }
   }
   return []
 }

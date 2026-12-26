@@ -11,16 +11,17 @@ export const Route = createFileRoute('/_protected')({
       throw redirect({ to: '/login', search: {} })
     }
 
-    const user = session.user
-    const hasSubscription =
-      user.subscriptionStatus === 'active' || !!user.subscriptionId
-
-    const isPricingOrBilling =
-      location.pathname === '/pricing' || location.pathname.includes('/settings')
-
-    if (!isPricingOrBilling && !hasSubscription) {
-      throw redirect({ to: '/pricing' })
-    }
+    // Pricing/paywall disabled while launching as a free tool
+    // const user = session.user
+    // const hasSubscription =
+    //   user.subscriptionStatus === 'active' || !!user.subscriptionId
+    //
+    // const isPricingOrBilling =
+    //   location.pathname === '/pricing' || location.pathname.includes('/settings')
+    //
+    // if (!isPricingOrBilling && !hasSubscription) {
+    //   throw redirect({ to: '/pricing' })
+    // }
 
     return { user: session.user }
   },

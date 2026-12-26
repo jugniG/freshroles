@@ -97,9 +97,9 @@ export function InboundsFeed({ activeProjectId }: InboundsFeedProps) {
       {/* ── Header ──────────────────────────────────────────────────────── */}
       <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-ink">Inbounds</h1>
+          <h1 className="text-2xl font-bold tracking-tight text-ink">Fresh Jobs</h1>
           <p className="mt-1 text-sm text-muted">
-            Monitored buying-intent posts & questions across Reddit, X, and LinkedIn
+            Newly posted roles across Reddit, X, and LinkedIn — reach out before everyone else
           </p>
         </div>
 
@@ -113,7 +113,7 @@ export function InboundsFeed({ activeProjectId }: InboundsFeedProps) {
             className="font-medium"
             isDisabled={!resolvedProjectId}
           >
-            {fetchInboundsMutation.isPending ? 'Fetching...' : 'Fetch Now'}
+            {fetchInboundsMutation.isPending ? 'Scanning...' : 'Scan Now'}
           </Button>
         </div>
       </div>
@@ -123,7 +123,7 @@ export function InboundsFeed({ activeProjectId }: InboundsFeedProps) {
         <div className="mb-6 flex items-center gap-3 rounded-xl border border-coral/30 bg-coral/10 px-4 py-3">
           <Spinner size="sm" color="primary" />
           <p className="text-sm font-medium text-coral-dark">
-            Fetching new leads for this product… we'll notify you as soon we find leads.
+            Scanning for fresh hiring posts… we'll email you as soon as matching roles appear.
           </p>
         </div>
       )}
@@ -141,8 +141,8 @@ export function InboundsFeed({ activeProjectId }: InboundsFeedProps) {
             tab: 'px-0 font-medium',
           }}
         >
-          <Tab key="active" title="Active Leads" />
-          <Tab key="completed" title="Completed" />
+          <Tab key="active" title="New Matches" />
+          <Tab key="completed" title="Applied" />
         </Tabs>
 
         {/* Channel Filter Pills */}
@@ -185,11 +185,11 @@ export function InboundsFeed({ activeProjectId }: InboundsFeedProps) {
       ) : threads.length === 0 ? (
         <EmptyState
           icon={<RiInboxLine className="text-2xl" />}
-          title={activeTab === 'completed' ? 'No completed leads yet' : 'No active leads found'}
+          title={activeTab === 'completed' ? 'No applied roles yet' : 'No fresh hiring posts found yet'}
           description={
             activeTab === 'completed'
-              ? 'Leads you mark as completed will appear here.'
-              : 'We fetch leads in batches every 6 hours. You will get notified through Alerts!'
+              ? 'Jobs you mark as applied will appear here.'
+              : 'We scan for matching hiring posts every few hours and email you immediately via Alerts.'
           }
         />
       ) : (

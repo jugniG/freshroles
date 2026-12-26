@@ -18,16 +18,16 @@ const PLANS: {
 }[] = [
   {
     key: 'INDIE',
-    name: 'Indie',
+    name: 'Job Seeker',
     price: '$5',
-    blurb: 'Platform access using your own AI API key (BYOK).',
+    blurb: 'Fresh hiring alerts from Reddit, X, and LinkedIn straight to your inbox.',
     features: [
-      { text: 'Bring Your Own AI Key (BYOK)', accent: true },
-      { text: '1 Product' },
-      { text: '200 Inbound Reddit leads / month' },
-      { text: '10 Subreddits monitored' },
-      { text: 'Background polling (every 6h)' },
-      { text: 'Ban Sentinel risk scoring' },
+      { text: 'Email alerts every few hours', accent: true },
+      { text: 'Powered by Context.dev live search', accent: true },
+      { text: 'Fresh hiring posts from Reddit, X & LinkedIn' },
+      { text: 'Up to 10 job communities & feeds monitored' },
+      { text: 'One-click AI outreach reply drafts' },
+      { text: 'Custom role, stack & location filters' },
     ],
     highlight: true,
   },
@@ -92,7 +92,7 @@ export function PricingCards() {
         </div>
       )}
 
-      <div className="grid gap-8 sm:grid-cols-2">
+      <div className={PLANS.length === 1 ? 'mx-auto max-w-md' : 'grid gap-8 sm:grid-cols-2'}>
         {PLANS.map((plan) => (
           <div
             key={plan.key}

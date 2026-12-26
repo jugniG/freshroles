@@ -15,13 +15,13 @@ export function Brand({ to = '/', size = 'md', className = '' }: BrandProps) {
   const s = SIZES[size]
   return (
     <Link to={to as any} className={`flex items-center gap-[9px] no-underline ${className}`}>
-      <img src="/favicon.ico" alt="OpenCMO logo" className={`${s.img} object-cover`} />
+      <img src="/favicon.ico" alt="RecentJobs logo" className={`${s.img} object-cover`} />
       <span
         className={`${s.text} font-black leading-none`}
         style={{ fontFamily: "'Recoleta', serif", letterSpacing: '-0.01em' }}
       >
-        <span className="text-[#332A28]">open</span>
-        <span className="text-[#FF6F59]">cmo</span>
+        <span className="text-[#332A28]">recent</span>
+        <span className="text-[#FF6F59]">jobs</span>
       </span>
     </Link>
   )

@@ -26,21 +26,21 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
         content: 'width=device-width, initial-scale=1',
       },
       {
-        title: 'OpenCMO - show up in AI answers',
+        title: 'RecentJobs — Get shortlisted by reaching out first',
       },
       {
         name: 'description',
         content:
-          'AI assistants like ChatGPT and Perplexity learn from Reddit. OpenCMO finds the threads worth joining and drafts replies that sound like you - so your product becomes the answer. Open source, your own AI keys, $5 a month.',
+          'Increase your chance of getting shortlisted by 90% by reaching out first. We scan Reddit, X, and LinkedIn for fresh hiring posts powered by Context.dev and email you new openings every few hours.',
       },
       {
         property: 'og:title',
-        content: 'OpenCMO - show up in AI answers',
+        content: 'RecentJobs — Get shortlisted by reaching out first',
       },
       {
         property: 'og:description',
         content:
-          'AI assistants like ChatGPT and Perplexity learn from Reddit. OpenCMO finds the threads worth joining and drafts replies that sound like you - so your product becomes the answer.',
+          'Increase your chance of getting shortlisted by 90% by reaching out first. Get emailed fresh hiring posts every few hours before everyone else applies.',
       },
       {
         property: 'og:type',
@@ -72,12 +72,12 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
       },
       {
         name: 'twitter:title',
-        content: 'OpenCMO - show up in AI answers',
+        content: 'RecentJobs — Get shortlisted by reaching out first',
       },
       {
         name: 'twitter:description',
         content:
-          'AI assistants like ChatGPT and Perplexity learn from Reddit. OpenCMO finds the threads worth joining and drafts replies that sound like you - so your product becomes the answer.',
+          'Increase your chance of getting shortlisted by 90% by reaching out first. Get emailed fresh hiring posts every few hours before everyone else applies.',
       },
     ],
     links: [

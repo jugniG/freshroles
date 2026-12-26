@@ -32,26 +32,19 @@ const MAX_BATCH_CHARS = 5000 // Limit total character payload per AI request
 const MAX_BATCH_COUNT = 8    // Max posts evaluated per AI prompt call
 
 /**
- * Unambiguous ad signals. Deliberately narrow to avoid dropping genuine
- * buyers (e.g. "just launched, how do I market it?" is a real lead, so
- * launch words alone are NOT here).
+ * Narrow filter to drop obvious "[For Hire]" / job-seeker posts so only
+ * actual hiring posts remain.
  */
-const PROMO_PATTERNS: RegExp[] = [
-  /check out (my|our|this) (app|tool|product|service|startup|website|site)/i,
-  /link in bio/i,
-  /download (now|the app|our app|my app)/i,
-  /available (on|at) the (app store|play store)/i,
-  /\b(code \w+|promo code|discount code).{0,20}(for|off|at checkout)/i,
-  /affiliate (link|partner|program)/i,
-  /(grab|claim) yours (now|today|before)/i,
-  /\bbeta( is| now)? (open|live|launched|available)\b/i,
-  /\bsign[ -]?up (now|today|for free)\b/i,
-  /\b(dm|message) me (for|to get|to grab)/i,
+const FOR_HIRE_PATTERNS: RegExp[] = [
+  /^\s*\[?\s*for\s*hire\s*\]?/i,
+  /\blooking for (a )?(job|role|work|internship|opportunity|position)\b/i,
+  /\bopen to work\b/i,
+  /\bhire me\b/i,
 ]
 
-function isPromotionalPost(title: string, body?: string | null): boolean {
-  const text = `${title}\n${body || ''}`.toLowerCase()
-  return PROMO_PATTERNS.some((re) => re.test(text))
+function isJobSeekerPost(title: string, body?: string | null): boolean {
+  return FOR_HIRE_PATTERNS.some((re) => re.test(title)) ||
+    FOR_HIRE_PATTERNS.some((re) => re.test((body || '').slice(0, 200)))
 }
 
 /**
@@ -95,23 +88,21 @@ export async function evaluatePostsBatchWithAI(
 
   console.log(`[Evaluator] 📊 Batched into ${batches.length} batch(es) (${MAX_BATCH_COUNT} posts or ${MAX_BATCH_CHARS} chars max per batch)`)
 
-  const system = `You are a growth marketing AI evaluating social posts for lead opportunities.
-Product Context:
-- Name: ${project.name}
-- Landing Page URL: ${project.url || 'N/A'}
-- Description: ${project.description}
-- Target Audience: ${project.targetAudience || 'Indie hackers, founders, digital marketers'}
+  const system = `You are a recruiting AI matching a job seeker to FRESH HIRING POSTS on Reddit, X (Twitter), and LinkedIn.
+Candidate Profile:
+- Target Role / Title: ${project.name}
+- Portfolio URL: ${project.url || 'N/A'}
+- Bio / Experience: ${project.description}
 
 Strict Selection Rules:
-1. ONLY select posts where a user genuinely ASKS for a recommendation or alternative, or states a PROBLEM this product directly solves — and where we can engage with a value-first comment that can naturally (indirectly) mention the product.
-2. REJECT self-promotional and advertising posts. These are ads, NOT leads: the AUTHOR is promoting/hyping/announcing their own app, product, service, or content. Watch for: launch announcements ("we just launched", "excited to announce"), "check out my/our app", "link in bio", "download now", "DM me for the link", open-beta invites, giveaways, promo codes, affiliate links, "our tool does X", or any post whose purpose is to drive signups/downloads rather than ask a question or state a problem.
-3. REJECT fashion, sports, general news, politics, off-topic, low-effort, and automated bot posts.
-4. Set isValid = true ONLY for genuine buying-intent or problem-seeking posts. NEVER approve an ad or self-promotional post, even if it mentions a similar product — the poster is the seller, not a buyer.
-5. Assign priority = "high" | "medium" | "low" based on how directly the post matches buying intent.
-6. Provide a short intentReason and indirectPitchStrategy (how to naturally introduce the product after helpful conversation).
-7. When in doubt, REJECT.
+1. ONLY select posts where a company, founder, recruiter, or hiring manager is ACTIVELY HIRING or looking for someone with skills matching this candidate (full-time, part-time, contract, freelance, internship, or founding engineer roles).
+2. REJECT "[For Hire]" posts or other candidates looking for work ("open to work", "hire me", "looking for a job", resume reviews).
+3. REJECT unrelated tutorials, memes, product promotions, courses, newsletters, and general tech discussions that are NOT hiring.
+4. Set isValid = true ONLY for genuine hiring posts that are a reasonable match for the candidate's role/skills.
+5. Assign priority = "high" (strong role/stack match & direct contact/DM invited), "medium" (good match), or "low" (partial match).
+6. Provide a short intentReason explaining why this role fits the candidate, and indirectPitchStrategy suggesting a concise first-mover DM/reply angle.
 
-Note: Score and comment counts may be unavailable (reported as 0) depending on the data source. Judge posts purely on content and expressed intent, never on score or comment counts.`
+Note: Score and comment counts may be 0 depending on the source. Judge posts purely on hiring intent and fit.`
 
   for (let i = 0; i < batches.length; i++) {
     const batch = batches[i]
@@ -122,7 +113,7 @@ Note: Score and comment counts may be unavailable (reported as 0) depending on t
       )
       .join('\n---\n')
 
-    const prompt = `Evaluate the following posts:\n${postsText}\n\nReturn ONLY a valid JSON array of objects for posts with isValid == true:\n[\n  {\n    "id": "post_id",\n    "isValid": true,\n    "priority": "high",\n    "intentReason": "User explicitly asking for Reddit marketing tools",\n    "indirectPitchStrategy": "Provide tips on Reddit organic reach first, then naturally mention OpenCMO as the tool we built"\n  }\n]`
+    const prompt = `Evaluate the following posts for hiring matches:\n${postsText}\n\nReturn ONLY a valid JSON array of objects for posts with isValid == true:\n[\n  {\n    "id": "post_id",\n    "isValid": true,\n    "priority": "high",\n    "intentReason": "Startup hiring a full-stack React/TypeScript engineer directly via DM",\n    "indirectPitchStrategy": "Mention your relevant shipped project and link your portfolio in a short direct message"\n  }\n]`
 
     console.log(`[Evaluator] 🤖 Batch ${i + 1}/${batches.length} - ${batch.length} posts, calling AI...`)
 
@@ -154,19 +145,19 @@ Note: Score and comment counts may be unavailable (reported as 0) depending on t
 
   console.log(`[Evaluator] 🏁 Done - ${resultMap.size}/${rawPosts.length} total approved`)
 
-  // Safety net: force-drop LLM-approved posts that are unambiguous advertisements
+  // Safety net: force-drop obvious "[For Hire]" / job-seeker posts
   const postById = new Map(rawPosts.map((p) => [p.id, p]))
-  let droppedPromo = 0
+  let droppedJobSeekers = 0
   for (const id of [...resultMap.keys()]) {
     const post = postById.get(id)
-    if (post && isPromotionalPost(post.title, post.body)) {
+    if (post && isJobSeekerPost(post.title, post.body)) {
       resultMap.delete(id)
-      droppedPromo++
-      console.log(`[Evaluator] 🗑️ Safety net dropped promotional post ${id}: "${post.title.slice(0, 60)}"`)
+      droppedJobSeekers++
+      console.log(`[Evaluator] 🗑️ Dropped job-seeker post ${id}: "${post.title.slice(0, 60)}"`)
     }
   }
-  if (droppedPromo > 0) {
-    console.log(`[Evaluator] 🗑️ Safety net dropped ${droppedPromo} promotional post(s)`)
+  if (droppedJobSeekers > 0) {
+    console.log(`[Evaluator] 🗑️ Safety net dropped ${droppedJobSeekers} [For Hire] post(s)`)
   }
 
   return resultMap

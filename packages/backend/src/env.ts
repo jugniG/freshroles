@@ -10,6 +10,7 @@ export const env = createEnv({
     CRON_SECRET: z.string().min(1).optional(),
     GOOGLE_CLIENT_ID: z.string().min(1).optional(),
     GOOGLE_CLIENT_SECRET: z.string().min(1).optional(),
+    CONTEXT_DEV_API_KEY: z.string().min(1).optional(),
     FIRECRAWL_API_KEY: z.string().min(1).optional(),
     REDDIT_COOKIE: z.string().min(1),
     NODE_ENV: z.enum(['development', 'production', 'test']).optional(),

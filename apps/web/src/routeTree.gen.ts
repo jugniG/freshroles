@@ -12,18 +12,10 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ProtectedRouteImport } from './routes/_protected'
 import { Route as LoginRouteImport } from './routes/login'
-import { Route as ProtectedCheckoutRouteImport } from './routes/_protected/checkout'
 import { Route as ProtectedDashboardRouteImport } from './routes/_protected/dashboard'
-import { Route as ProtectedNewRouteImport } from './routes/_protected/new'
-import { Route as ProtectedPricingRouteImport } from './routes/_protected/pricing'
-import { Route as ProtectedSettingsRouteImport } from './routes/_protected/settings'
 import { Route as ProtectedDashboardIndexRouteImport } from './routes/_protected/dashboard.index'
-import { Route as ProtectedDashboardAlertsRouteImport } from './routes/_protected/dashboard.alerts'
-import { Route as ProtectedDashboardInboundsRouteImport } from './routes/_protected/dashboard.inbounds'
-import { Route as ProtectedDashboardMentionsRouteImport } from './routes/_protected/dashboard.mentions'
-import { Route as ProtectedDashboardOutboundRouteImport } from './routes/_protected/dashboard.outbound'
-import { Route as ProtectedDashboardSettingsRouteImport } from './routes/_protected/dashboard.settings'
-import { Route as ProtectedDashboardSubredditsRouteImport } from './routes/_protected/dashboard.subreddits'
+import { Route as ProtectedDashboardJobsRouteImport } from './routes/_protected/dashboard.jobs'
+import { Route as ProtectedDashboardProfileRouteImport } from './routes/_protected/dashboard.profile'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 
 const IndexRoute = IndexRouteImport.update({
@@ -40,29 +32,9 @@ const LoginRoute = LoginRouteImport.update({
   path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ProtectedCheckoutRoute = ProtectedCheckoutRouteImport.update({
-  id: '/checkout',
-  path: '/checkout',
-  getParentRoute: () => ProtectedRoute,
-} as any)
 const ProtectedDashboardRoute = ProtectedDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
-  getParentRoute: () => ProtectedRoute,
-} as any)
-const ProtectedNewRoute = ProtectedNewRouteImport.update({
-  id: '/new',
-  path: '/new',
-  getParentRoute: () => ProtectedRoute,
-} as any)
-const ProtectedPricingRoute = ProtectedPricingRouteImport.update({
-  id: '/pricing',
-  path: '/pricing',
-  getParentRoute: () => ProtectedRoute,
-} as any)
-const ProtectedSettingsRoute = ProtectedSettingsRouteImport.update({
-  id: '/settings',
-  path: '/settings',
   getParentRoute: () => ProtectedRoute,
 } as any)
 const ProtectedDashboardIndexRoute = ProtectedDashboardIndexRouteImport.update({
@@ -70,40 +42,15 @@ const ProtectedDashboardIndexRoute = ProtectedDashboardIndexRouteImport.update({
   path: '/',
   getParentRoute: () => ProtectedDashboardRoute,
 } as any)
-const ProtectedDashboardAlertsRoute =
-  ProtectedDashboardAlertsRouteImport.update({
-    id: '/alerts',
-    path: '/alerts',
-    getParentRoute: () => ProtectedDashboardRoute,
-  } as any)
-const ProtectedDashboardInboundsRoute =
-  ProtectedDashboardInboundsRouteImport.update({
-    id: '/inbounds',
-    path: '/inbounds',
-    getParentRoute: () => ProtectedDashboardRoute,
-  } as any)
-const ProtectedDashboardMentionsRoute =
-  ProtectedDashboardMentionsRouteImport.update({
-    id: '/mentions',
-    path: '/mentions',
-    getParentRoute: () => ProtectedDashboardRoute,
-  } as any)
-const ProtectedDashboardOutboundRoute =
-  ProtectedDashboardOutboundRouteImport.update({
-    id: '/outbound',
-    path: '/outbound',
-    getParentRoute: () => ProtectedDashboardRoute,
-  } as any)
-const ProtectedDashboardSettingsRoute =
-  ProtectedDashboardSettingsRouteImport.update({
-    id: '/settings',
-    path: '/settings',
-    getParentRoute: () => ProtectedDashboardRoute,
-  } as any)
-const ProtectedDashboardSubredditsRoute =
-  ProtectedDashboardSubredditsRouteImport.update({
-    id: '/subreddits',
-    path: '/subreddits',
+const ProtectedDashboardJobsRoute = ProtectedDashboardJobsRouteImport.update({
+  id: '/jobs',
+  path: '/jobs',
+  getParentRoute: () => ProtectedDashboardRoute,
+} as any)
+const ProtectedDashboardProfileRoute =
+  ProtectedDashboardProfileRouteImport.update({
+    id: '/profile',
+    path: '/profile',
     getParentRoute: () => ProtectedDashboardRoute,
   } as any)
 const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
@@ -115,33 +62,17 @@ const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
-  '/checkout': typeof ProtectedCheckoutRoute
   '/dashboard': typeof ProtectedDashboardRouteWithChildren
-  '/new': typeof ProtectedNewRoute
-  '/pricing': typeof ProtectedPricingRoute
-  '/settings': typeof ProtectedSettingsRoute
-  '/dashboard/alerts': typeof ProtectedDashboardAlertsRoute
-  '/dashboard/inbounds': typeof ProtectedDashboardInboundsRoute
-  '/dashboard/mentions': typeof ProtectedDashboardMentionsRoute
-  '/dashboard/outbound': typeof ProtectedDashboardOutboundRoute
-  '/dashboard/settings': typeof ProtectedDashboardSettingsRoute
-  '/dashboard/subreddits': typeof ProtectedDashboardSubredditsRoute
+  '/dashboard/jobs': typeof ProtectedDashboardJobsRoute
+  '/dashboard/profile': typeof ProtectedDashboardProfileRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/dashboard/': typeof ProtectedDashboardIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
-  '/checkout': typeof ProtectedCheckoutRoute
-  '/new': typeof ProtectedNewRoute
-  '/pricing': typeof ProtectedPricingRoute
-  '/settings': typeof ProtectedSettingsRoute
-  '/dashboard/alerts': typeof ProtectedDashboardAlertsRoute
-  '/dashboard/inbounds': typeof ProtectedDashboardInboundsRoute
-  '/dashboard/mentions': typeof ProtectedDashboardMentionsRoute
-  '/dashboard/outbound': typeof ProtectedDashboardOutboundRoute
-  '/dashboard/settings': typeof ProtectedDashboardSettingsRoute
-  '/dashboard/subreddits': typeof ProtectedDashboardSubredditsRoute
+  '/dashboard/jobs': typeof ProtectedDashboardJobsRoute
+  '/dashboard/profile': typeof ProtectedDashboardProfileRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/dashboard': typeof ProtectedDashboardIndexRoute
 }
@@ -150,17 +81,9 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_protected': typeof ProtectedRouteWithChildren
   '/login': typeof LoginRoute
-  '/_protected/checkout': typeof ProtectedCheckoutRoute
   '/_protected/dashboard': typeof ProtectedDashboardRouteWithChildren
-  '/_protected/new': typeof ProtectedNewRoute
-  '/_protected/pricing': typeof ProtectedPricingRoute
-  '/_protected/settings': typeof ProtectedSettingsRoute
-  '/_protected/dashboard/alerts': typeof ProtectedDashboardAlertsRoute
-  '/_protected/dashboard/inbounds': typeof ProtectedDashboardInboundsRoute
-  '/_protected/dashboard/mentions': typeof ProtectedDashboardMentionsRoute
-  '/_protected/dashboard/outbound': typeof ProtectedDashboardOutboundRoute
-  '/_protected/dashboard/settings': typeof ProtectedDashboardSettingsRoute
-  '/_protected/dashboard/subreddits': typeof ProtectedDashboardSubredditsRoute
+  '/_protected/dashboard/jobs': typeof ProtectedDashboardJobsRoute
+  '/_protected/dashboard/profile': typeof ProtectedDashboardProfileRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/_protected/dashboard/': typeof ProtectedDashboardIndexRoute
 }
@@ -169,33 +92,17 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/login'
-    | '/checkout'
     | '/dashboard'
-    | '/new'
-    | '/pricing'
-    | '/settings'
-    | '/dashboard/alerts'
-    | '/dashboard/inbounds'
-    | '/dashboard/mentions'
-    | '/dashboard/outbound'
-    | '/dashboard/settings'
-    | '/dashboard/subreddits'
+    | '/dashboard/jobs'
+    | '/dashboard/profile'
     | '/api/auth/$'
     | '/dashboard/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/login'
-    | '/checkout'
-    | '/new'
-    | '/pricing'
-    | '/settings'
-    | '/dashboard/alerts'
-    | '/dashboard/inbounds'
-    | '/dashboard/mentions'
-    | '/dashboard/outbound'
-    | '/dashboard/settings'
-    | '/dashboard/subreddits'
+    | '/dashboard/jobs'
+    | '/dashboard/profile'
     | '/api/auth/$'
     | '/dashboard'
   id:
@@ -203,17 +110,9 @@ export interface FileRouteTypes {
     | '/'
     | '/_protected'
     | '/login'
-    | '/_protected/checkout'
     | '/_protected/dashboard'
-    | '/_protected/new'
-    | '/_protected/pricing'
-    | '/_protected/settings'
-    | '/_protected/dashboard/alerts'
-    | '/_protected/dashboard/inbounds'
-    | '/_protected/dashboard/mentions'
-    | '/_protected/dashboard/outbound'
-    | '/_protected/dashboard/settings'
-    | '/_protected/dashboard/subreddits'
+    | '/_protected/dashboard/jobs'
+    | '/_protected/dashboard/profile'
     | '/api/auth/$'
     | '/_protected/dashboard/'
   fileRoutesById: FileRoutesById
@@ -248,39 +147,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_protected/checkout': {
-      id: '/_protected/checkout'
-      path: '/checkout'
-      fullPath: '/checkout'
-      preLoaderRoute: typeof ProtectedCheckoutRouteImport
-      parentRoute: typeof ProtectedRoute
-    }
     '/_protected/dashboard': {
       id: '/_protected/dashboard'
       path: '/dashboard'
       fullPath: '/dashboard'
       preLoaderRoute: typeof ProtectedDashboardRouteImport
-      parentRoute: typeof ProtectedRoute
-    }
-    '/_protected/new': {
-      id: '/_protected/new'
-      path: '/new'
-      fullPath: '/new'
-      preLoaderRoute: typeof ProtectedNewRouteImport
-      parentRoute: typeof ProtectedRoute
-    }
-    '/_protected/pricing': {
-      id: '/_protected/pricing'
-      path: '/pricing'
-      fullPath: '/pricing'
-      preLoaderRoute: typeof ProtectedPricingRouteImport
-      parentRoute: typeof ProtectedRoute
-    }
-    '/_protected/settings': {
-      id: '/_protected/settings'
-      path: '/settings'
-      fullPath: '/settings'
-      preLoaderRoute: typeof ProtectedSettingsRouteImport
       parentRoute: typeof ProtectedRoute
     }
     '/_protected/dashboard/': {
@@ -290,46 +161,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProtectedDashboardIndexRouteImport
       parentRoute: typeof ProtectedDashboardRoute
     }
-    '/_protected/dashboard/alerts': {
-      id: '/_protected/dashboard/alerts'
-      path: '/alerts'
-      fullPath: '/dashboard/alerts'
-      preLoaderRoute: typeof ProtectedDashboardAlertsRouteImport
+    '/_protected/dashboard/jobs': {
+      id: '/_protected/dashboard/jobs'
+      path: '/jobs'
+      fullPath: '/dashboard/jobs'
+      preLoaderRoute: typeof ProtectedDashboardJobsRouteImport
       parentRoute: typeof ProtectedDashboardRoute
     }
-    '/_protected/dashboard/inbounds': {
-      id: '/_protected/dashboard/inbounds'
-      path: '/inbounds'
-      fullPath: '/dashboard/inbounds'
-      preLoaderRoute: typeof ProtectedDashboardInboundsRouteImport
-      parentRoute: typeof ProtectedDashboardRoute
-    }
-    '/_protected/dashboard/mentions': {
-      id: '/_protected/dashboard/mentions'
-      path: '/mentions'
-      fullPath: '/dashboard/mentions'
-      preLoaderRoute: typeof ProtectedDashboardMentionsRouteImport
-      parentRoute: typeof ProtectedDashboardRoute
-    }
-    '/_protected/dashboard/outbound': {
-      id: '/_protected/dashboard/outbound'
-      path: '/outbound'
-      fullPath: '/dashboard/outbound'
-      preLoaderRoute: typeof ProtectedDashboardOutboundRouteImport
-      parentRoute: typeof ProtectedDashboardRoute
-    }
-    '/_protected/dashboard/settings': {
-      id: '/_protected/dashboard/settings'
-      path: '/settings'
-      fullPath: '/dashboard/settings'
-      preLoaderRoute: typeof ProtectedDashboardSettingsRouteImport
-      parentRoute: typeof ProtectedDashboardRoute
-    }
-    '/_protected/dashboard/subreddits': {
-      id: '/_protected/dashboard/subreddits'
-      path: '/subreddits'
-      fullPath: '/dashboard/subreddits'
-      preLoaderRoute: typeof ProtectedDashboardSubredditsRouteImport
+    '/_protected/dashboard/profile': {
+      id: '/_protected/dashboard/profile'
+      path: '/profile'
+      fullPath: '/dashboard/profile'
+      preLoaderRoute: typeof ProtectedDashboardProfileRouteImport
       parentRoute: typeof ProtectedDashboardRoute
     }
     '/api/auth/$': {
@@ -343,22 +186,14 @@ declare module '@tanstack/react-router' {
 }
 
 interface ProtectedDashboardRouteChildren {
-  ProtectedDashboardAlertsRoute: typeof ProtectedDashboardAlertsRoute
-  ProtectedDashboardInboundsRoute: typeof ProtectedDashboardInboundsRoute
-  ProtectedDashboardMentionsRoute: typeof ProtectedDashboardMentionsRoute
-  ProtectedDashboardOutboundRoute: typeof ProtectedDashboardOutboundRoute
-  ProtectedDashboardSettingsRoute: typeof ProtectedDashboardSettingsRoute
-  ProtectedDashboardSubredditsRoute: typeof ProtectedDashboardSubredditsRoute
+  ProtectedDashboardJobsRoute: typeof ProtectedDashboardJobsRoute
+  ProtectedDashboardProfileRoute: typeof ProtectedDashboardProfileRoute
   ProtectedDashboardIndexRoute: typeof ProtectedDashboardIndexRoute
 }
 
 const ProtectedDashboardRouteChildren: ProtectedDashboardRouteChildren = {
-  ProtectedDashboardAlertsRoute: ProtectedDashboardAlertsRoute,
-  ProtectedDashboardInboundsRoute: ProtectedDashboardInboundsRoute,
-  ProtectedDashboardMentionsRoute: ProtectedDashboardMentionsRoute,
-  ProtectedDashboardOutboundRoute: ProtectedDashboardOutboundRoute,
-  ProtectedDashboardSettingsRoute: ProtectedDashboardSettingsRoute,
-  ProtectedDashboardSubredditsRoute: ProtectedDashboardSubredditsRoute,
+  ProtectedDashboardJobsRoute: ProtectedDashboardJobsRoute,
+  ProtectedDashboardProfileRoute: ProtectedDashboardProfileRoute,
   ProtectedDashboardIndexRoute: ProtectedDashboardIndexRoute,
 }
 
@@ -366,19 +201,11 @@ const ProtectedDashboardRouteWithChildren =
   ProtectedDashboardRoute._addFileChildren(ProtectedDashboardRouteChildren)
 
 interface ProtectedRouteChildren {
-  ProtectedCheckoutRoute: typeof ProtectedCheckoutRoute
   ProtectedDashboardRoute: typeof ProtectedDashboardRouteWithChildren
-  ProtectedNewRoute: typeof ProtectedNewRoute
-  ProtectedPricingRoute: typeof ProtectedPricingRoute
-  ProtectedSettingsRoute: typeof ProtectedSettingsRoute
 }
 
 const ProtectedRouteChildren: ProtectedRouteChildren = {
-  ProtectedCheckoutRoute: ProtectedCheckoutRoute,
   ProtectedDashboardRoute: ProtectedDashboardRouteWithChildren,
-  ProtectedNewRoute: ProtectedNewRoute,
-  ProtectedPricingRoute: ProtectedPricingRoute,
-  ProtectedSettingsRoute: ProtectedSettingsRoute,
 }
 
 const ProtectedRouteWithChildren = ProtectedRoute._addFileChildren(

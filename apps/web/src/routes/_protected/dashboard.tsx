@@ -7,7 +7,6 @@ import {
   DropdownSection,
   DropdownItem,
   Avatar,
-  Button,
 } from '@heroui/react'
 import { useQuery } from '@tanstack/react-query'
 import { orpc } from '#/lib/orpc'
@@ -16,18 +15,13 @@ import { validateProjectSearch } from '#/lib/project-search'
 import { Brand } from '#/components/Brand'
 import {
   RiInboxLine,
-  RiSendPlaneLine,
-  RiRedditLine,
   RiSettingsLine,
   RiMenuLine,
   RiCloseLine,
-  RiBellLine,
-  RiAddLine,
+  RiEditLine,
   RiArrowDownSLine,
-  RiFlashlightLine,
   RiLogoutBoxLine,
-  RiDashboardLine,
-  RiNotification3Line,
+  RiUserLine,
 } from 'react-icons/ri'
 import { useState, useMemo, useEffect } from 'react'
 import { ShortcutKey } from '#/components/ShortcutKey'
@@ -72,12 +66,8 @@ function ProductLogo({ url, name, size = 'sm' }: { url?: string; name?: string; 
 
 
 const NAV_ITEMS = [
-  { label: 'Inbounds', to: '/dashboard/inbounds', icon: RiInboxLine },
-  { label: 'Outbound', to: '/dashboard/outbound', icon: RiSendPlaneLine },
-  { label: 'Subreddits', to: '/dashboard/subreddits', icon: RiRedditLine },
-  { label: 'Mentions', to: '/dashboard/mentions', icon: RiBellLine },
-  { label: 'Alerts', to: '/dashboard/alerts', icon: RiNotification3Line },
-  { label: 'Settings', to: '/dashboard/settings', icon: RiSettingsLine },
+  { label: 'Fresh Jobs', to: '/dashboard/jobs', icon: RiInboxLine },
+  { label: 'Profile', to: '/dashboard/profile', icon: RiUserLine },
 ] as const
 
 function FeedbackTooltipButton() {
@@ -115,22 +105,16 @@ function FeedbackTooltipButton() {
 }
 
 interface SidebarProps {
-  projects: Array<{ id: string; name: string; url?: string | null }>
   activeProject?: { id: string; name: string; url?: string | null }
   pathname: string
-  isPro: boolean
-  onSelectProject: (projectId: string) => void
-  onAddProduct: () => void
+  onUpdatePortfolio: () => void
   onNavigate: () => void
 }
 
 function DashboardSidebar({
-  projects,
   activeProject,
   pathname,
-  isPro,
-  onSelectProject,
-  onAddProduct,
+  onUpdatePortfolio,
   onNavigate,
 }: SidebarProps) {
   const currentProjectId = activeProject?.id
@@ -144,54 +128,38 @@ function DashboardSidebar({
         <Brand to="/dashboard" size="sm" />
       </div>
 
-      {/* 2. Product Dropdown Switcher */}
+      {/* 2. Single Active Profile Card */}
       <div className="p-3">
-        <Dropdown placement="bottom-start" classNames={{ content: 'w-56 p-1' }}>
-          <DropdownTrigger>
-            <button className="flex w-full items-center justify-between gap-2.5 rounded-xl border border-line bg-card/80 px-3 py-2 text-left transition hover:border-coral/40 hover:bg-card focus:outline-none cursor-pointer control-outline">
-              <div className="flex items-center gap-2.5 min-w-0">
-                <ProductLogo url={activeProject?.url ?? undefined} name={activeProject?.name} size="md" />
-                <div className="min-w-0 flex-1">
-                  <span className="block text-xs font-bold text-ink truncate leading-tight">
-                    {activeProject ? activeProject.name : 'Loading...'}
-                  </span>
-                </div>
-              </div>
-              <RiArrowDownSLine className="text-faint shrink-0 text-sm" />
-            </button>
-          </DropdownTrigger>
-
-          <DropdownMenu aria-label="Product switcher" variant="flat">
-            <DropdownSection title="Your Products" showDivider>
-              {projects.map((p) => (
-                <DropdownItem
-                  key={p.id}
-                  onPress={() => onSelectProject(p.id)}
-                  startContent={<ProductLogo url={p.url ?? undefined} name={p.name} size="sm" />}
-                  className={p.id === activeProject?.id ? 'bg-coral/10 text-coral-dark font-semibold' : ''}
-                >
-                  {p.name}
-                </DropdownItem>
-              ))}
-            </DropdownSection>
-            <DropdownSection>
-              <DropdownItem
-                key="add-new"
-                onPress={onAddProduct}
-                startContent={<RiAddLine className="text-coral text-base" />}
-                className="text-coral font-semibold"
-              >
-                Add New Product
-              </DropdownItem>
-            </DropdownSection>
-          </DropdownMenu>
-        </Dropdown>
+        <div className="flex w-full items-center justify-between gap-2 rounded-xl border border-line bg-card/80 px-3 py-2">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <ProductLogo url={activeProject?.url ?? undefined} name={activeProject?.name} size="md" />
+            <div className="min-w-0 flex-1">
+              <span className="block text-xs font-bold text-ink truncate leading-tight">
+                {activeProject ? activeProject.name : 'Your profile'}
+              </span>
+              {activeProject?.url && (
+                <span className="block text-[10px] text-faint truncate">
+                  {activeProject.url.replace(/^https?:\/\//, '')}
+                </span>
+              )}
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={onUpdatePortfolio}
+            title="Update portfolio link"
+            aria-label="Update portfolio link"
+            className="shrink-0 cursor-pointer rounded-lg p-1.5 text-faint transition hover:bg-sand hover:text-coral"
+          >
+            <RiEditLine className="text-sm" />
+          </button>
+        </div>
       </div>
 
       {/* 3. Navigation Links */}
       <nav className="flex-1 px-3 py-3 space-y-0.5">
         {NAV_ITEMS.map(({ label, to, icon: Icon }) => {
-          const isActive = pathname.includes(label.toLowerCase())
+          const isActive = pathname.startsWith(to)
           return (
             <Link
               key={to}
@@ -212,7 +180,7 @@ function DashboardSidebar({
         })}
       </nav>
 
-      {/* 4. Bottom Upgrade Card */}
+      {/* 4. Bottom Upgrade Card (disabled while launching as a free tool)
       <div className="p-3 border-t border-line">
         <Link to="/pricing">
           <Button
@@ -227,6 +195,7 @@ function DashboardSidebar({
           </Button>
         </Link>
       </div>
+      */}
     </div>
   )
 }
@@ -247,40 +216,27 @@ function DashboardLayout() {
     staleTime: 0,
   })
 
-  // If the URL has no projectId, or points at a project that no longer exists
-  // (deleted, or another account), fall back to the first project.
+  // Single-project dashboard: always resolve to the user's primary project.
+  const activeProject = useMemo(() => projects[0], [projects])
+
   useEffect(() => {
     if (isLoading) return
 
-    if (projects.length === 0) {
-      if (!pathname.endsWith('/new')) {
-        void navigate({ to: '/new', replace: true })
+    if (!activeProject) {
+      if (!pathname.endsWith('/profile')) {
+        void navigate({ to: '/dashboard/profile', replace: true })
       }
       return
     }
 
-    const isValid = projectId !== undefined && projects.some((p) => p.id === projectId)
-    if (isValid) return
-
-    // /new has no projectId param, so don't redirect away from it.
-    if (pathname.endsWith('/new')) return
+    if (projectId === activeProject.id) return
+    if (pathname.endsWith('/profile')) return
 
     void navigate({
-      search: { projectId: projects[0].id },
+      search: { projectId: activeProject.id },
       replace: true,
     })
-  }, [isLoading, projects, projectId, pathname, navigate])
-
-  // Always resolve to a project that exists so no page queries a stale id.
-  const activeProject = useMemo(() => {
-    return projects.find((p) => p.id === projectId) ?? projects[0]
-  }, [projects, projectId])
-
-  const handleSelectProject = (nextProjectId: string) => {
-    void navigate({
-      search: { projectId: nextProjectId },
-    })
-  }
+  }, [isLoading, activeProject, projectId, pathname, navigate])
 
   const handleSignOut = async () => {
     await authClient.signOut()
@@ -299,16 +255,13 @@ function DashboardLayout() {
   const displayName = user?.name ?? user?.email ?? 'User'
 
   // Get current active tab name for top bar breadcrumb
-  const currentNav = NAV_ITEMS.find((item) => pathname.includes(item.label.toLowerCase()))
-  const pageTitle = pathname.endsWith('/new') ? 'Add New Product' : currentNav ? currentNav.label : 'Dashboard'
+  const currentNav = NAV_ITEMS.find((item) => pathname.startsWith(item.to))
+  const pageTitle = pathname.endsWith('/profile') ? 'Profile' : currentNav ? currentNav.label : 'Dashboard'
 
   const sidebarProps = {
-    projects,
     activeProject,
     pathname,
-    isPro: user?.plan === 'PRO',
-    onSelectProject: handleSelectProject,
-    onAddProduct: () => void navigate({ to: '/new' }),
+    onUpdatePortfolio: () => void navigate({ to: '/dashboard/profile', search: {} }),
     onNavigate: () => setMobileOpen(false),
   }
 
@@ -394,9 +347,9 @@ function DashboardLayout() {
                   <DropdownItem
                     key="settings"
                     startContent={<RiSettingsLine className="text-base text-muted" />}
-                    onPress={() => void navigate({ to: '/settings', search: { tab: undefined } })}
+                    onPress={() => void navigate({ to: '/dashboard/profile', search: { projectId: activeProject?.id, tab: 'api-key' } })}
                   >
-                    Settings
+                    AI API Key
                   </DropdownItem>
                 </DropdownSection>
 

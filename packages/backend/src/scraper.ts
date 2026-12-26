@@ -13,7 +13,54 @@ export async function scrapeWebsite(targetUrl: string): Promise<ScrapedSite> {
     formattedUrl = `https://${formattedUrl}`
   }
 
-  // 1. Try Firecrawl API if configured
+  // 1. Try Context.dev Web Scrape API (supports keyless basic mode and authenticated mode)
+  try {
+    const headers: Record<string, string> = {
+      'Content-Type': 'application/json',
+    }
+    const payload: Record<string, unknown> = {
+      url: formattedUrl,
+      formats: { markdown: true },
+    }
+    if (env.CONTEXT_DEV_API_KEY) {
+      headers.Authorization = `Bearer ${env.CONTEXT_DEV_API_KEY}`
+      payload.sharedParams = { mainContentOnly: true }
+    }
+
+    const ctxRes = await fetch('https://api.context.dev/v1/web/scrape', {
+      method: 'POST',
+      headers,
+      body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(20000),
+    })
+
+    if (ctxRes.ok) {
+      const ctxData = (await ctxRes.json()) as {
+        markdown?: { success?: boolean; data?: string | null }
+        metadata?: { title?: string; description?: string; additionalMeta?: Record<string, string> }
+      }
+      const markdown = ctxData.markdown?.success ? ctxData.markdown.data || '' : ''
+      if (markdown || ctxData.metadata?.title) {
+        const title = ctxData.metadata?.title || formattedUrl
+        const description =
+          ctxData.metadata?.description ||
+          ctxData.metadata?.additionalMeta?.description ||
+          markdown.slice(0, 200)
+        return {
+          url: formattedUrl,
+          title,
+          description,
+          bodyText: markdown.slice(0, 3000),
+        }
+      }
+    } else {
+      console.warn(`⚠️ Context.dev scrape API error HTTP ${ctxRes.status}, falling back.`)
+    }
+  } catch (err) {
+    console.error('🔴 Context.dev scraping error, falling back:', err, 'URL:', formattedUrl)
+  }
+
+  // 2. Try Firecrawl API if configured (fallback)
   if (env.FIRECRAWL_API_KEY) {
     try {
       const fcRes = await fetch('https://api.firecrawl.dev/v1/scrape', {
@@ -54,7 +101,7 @@ export async function scrapeWebsite(targetUrl: string): Promise<ScrapedSite> {
     }
   }
 
-  // 2. Fallback: Native fetch scraper
+  // 3. Fallback: Native fetch scraper
   try {
     const res = await fetch(formattedUrl, {
       headers: {

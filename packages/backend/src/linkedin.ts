@@ -1,4 +1,13 @@
+import { env } from './env.js'
 import type { RawPostCandidate } from './inbounds-evaluator.js'
+
+interface ContextSearchResult {
+  url?: string
+  title?: string
+  description?: string
+  highlights?: string[]
+  published_at?: string | null
+}
 
 interface LinkedinPost {
   title?: { text?: { text?: string } }
@@ -97,8 +106,87 @@ function extractElements(parsed: unknown): LinkedinPost[] {
  * relies on the public web endpoint and may be rate-limited / bot-gated - callers
  * should treat an empty result as "no candidates".
  */
+/**
+ * Fetches LinkedIn posts via Context.dev Web Search API (primary), falling back
+ * to LinkedIn's public search HTML endpoint if Context.dev fails or returns empty.
+ */
+async function fetchLinkedInPostsViaContextDev(keyword: string): Promise<RawPostCandidate[]> {
+  try {
+    const headers: Record<string, string> = {
+      'Content-Type': 'application/json',
+    }
+    const payload: Record<string, unknown> = {
+      query: `site:linkedin.com/posts ${keyword}`,
+    }
+    if (env.CONTEXT_DEV_API_KEY) {
+      headers.Authorization = `Bearer ${env.CONTEXT_DEV_API_KEY}`
+      payload.index = {
+        id: 'web',
+        highlights: { maxCharacters: 600 },
+      }
+    }
+
+    const res = await fetch('https://api.context.dev/v1/search', {
+      method: 'POST',
+      headers,
+      body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(15000),
+    })
+
+    if (!res.ok) {
+      console.warn(`⚠️ Context.dev LinkedIn search returned HTTP ${res.status} for "${keyword}"`)
+      return []
+    }
+
+    const json = (await res.json()) as { results?: ContextSearchResult[] }
+    const results = Array.isArray(json?.results) ? json.results : []
+
+    return results
+      .map((item): RawPostCandidate | null => {
+        const postUrl = item.url ?? ''
+        if (!postUrl.includes('linkedin.com/posts/')) return null
+
+        const idMatch = postUrl.match(/(?:activity|share)-(\d+)/)
+        const id = idMatch?.[1] ?? postUrl.replace(/[^a-zA-Z0-9]/g, '').slice(-40)
+        if (!id) return null
+
+        const authorMatch = postUrl.match(/linkedin\.com\/posts\/([^_/]+)/)
+        const author = authorMatch?.[1] ? authorMatch[1].replace(/-/g, ' ') : 'LinkedIn User'
+        const body =
+          item.highlights && item.highlights.length > 0
+            ? item.highlights.join('\n')
+            : item.description ?? item.title ?? ''
+        const title = item.title ?? body.slice(0, 100)
+        const createdMs = item.published_at ? Date.parse(item.published_at) : NaN
+        const createdUtc = Number.isFinite(createdMs)
+          ? Math.floor(createdMs / 1000)
+          : Math.floor(Date.now() / 1000)
+
+        return {
+          id: `li_${id}`,
+          title: title.slice(0, 100),
+          body,
+          author,
+          url: postUrl,
+          subreddit: 'linkedin/search',
+          score: 0,
+          commentCount: 0,
+          createdUtc,
+          channel: 'linkedin',
+        }
+      })
+      .filter((post): post is RawPostCandidate => post !== null)
+  } catch (err) {
+    console.error(`🔴 Context.dev LinkedIn search failed for "${keyword}":`, err)
+    return []
+  }
+}
+
 export async function fetchLinkedInPosts(keyword: string): Promise<RawPostCandidate[]> {
   if (!keyword) return []
+
+  const contextResults = await fetchLinkedInPostsViaContextDev(keyword)
+  if (contextResults.length > 0) return contextResults
 
   try {
     const url = `https://www.linkedin.com/search/results/content/?keywords=${encodeURIComponent(keyword)}&origin=GLOBAL_SEARCH_HEADER`

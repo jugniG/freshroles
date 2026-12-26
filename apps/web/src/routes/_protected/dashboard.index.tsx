@@ -20,13 +20,13 @@ function DashboardIndexPage() {
     if (isLoading) return
 
     if (projects.length === 0) {
-      void navigate({ to: '/new', replace: true })
+      void navigate({ to: '/dashboard/profile', replace: true })
       return
     }
 
     // No projectId in the URL yet, so default the user to their first project.
     void navigate({
-      to: '/dashboard/inbounds',
+      to: '/dashboard/jobs',
       search: { projectId: projects[0].id },
       replace: true,
     })

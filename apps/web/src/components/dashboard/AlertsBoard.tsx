@@ -20,7 +20,6 @@ export function AlertsBoard() {
   })
 
   const [notifyInbounds, setNotifyInbounds] = useState(true)
-  const [notifyOutbound, setNotifyOutbound] = useState(true)
   const [channels, setChannels] = useState<string[]>(['Email'])
   const [customChannel, setCustomChannel] = useState('')
   const [saveSuccess, setSaveSuccess] = useState(false)
@@ -28,7 +27,6 @@ export function AlertsBoard() {
   useEffect(() => {
     if (pref) {
       setNotifyInbounds(pref.notifyInbounds)
-      setNotifyOutbound(pref.notifyOutbound)
       setChannels(pref.channels.length ? pref.channels : ['Email'])
     }
   }, [pref])
@@ -66,16 +64,16 @@ export function AlertsBoard() {
   }
 
   const handleSave = () => {
-    savePrefMutation.mutate({ notifyInbounds, notifyOutbound, channels })
+    savePrefMutation.mutate({ notifyInbounds, notifyOutbound: false, channels })
   }
 
   return (
     <div className="mx-auto max-w-5xl px-6 py-8">
       {/* Header */}
       <div className="mb-8">
-        <h1 className="text-2xl font-bold tracking-tight text-ink">Alerts</h1>
+        <h1 className="text-2xl font-bold tracking-tight text-ink">Email Alerts</h1>
         <p className="mt-1 text-sm text-muted">
-          Get notified as soon as someone shares a problem your product solves.
+          Get emailed as soon as a matching hiring post goes live so you can reach out first.
         </p>
       </div>
 
@@ -84,36 +82,24 @@ export function AlertsBoard() {
         <Card className="card-surface" radius="lg">
           <CardHeader className="px-6 pt-5 pb-0">
             <div>
-              <h2 className="font-semibold text-ink">Notifications</h2>
+              <h2 className="font-semibold text-ink">Job Alerts</h2>
               <p className="mt-1 text-xs text-muted">
-                Choose what you want to be notified about, and which channels to use.
+                Choose how you want to hear about new matching roles.
               </p>
             </div>
           </CardHeader>
           <CardBody className="space-y-4 px-6 pb-6 pt-4">
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid gap-3 sm:grid-cols-1">
               <div className="rounded-xl border border-line bg-sand/60 p-4">
                 <Checkbox
                   isSelected={notifyInbounds}
                   onValueChange={setNotifyInbounds}
                   classNames={{ label: 'text-sm text-ink font-medium' }}
                 >
-                  Inbound leads
+                  New hiring posts
                 </Checkbox>
                 <p className="mt-1 text-xs text-muted">
-                  High buying-intent threads found for your products.
-                </p>
-              </div>
-              <div className="rounded-xl border border-line bg-sand/60 p-4">
-                <Checkbox
-                  isSelected={notifyOutbound}
-                  onValueChange={setNotifyOutbound}
-                  classNames={{ label: 'text-sm text-ink font-medium' }}
-                >
-                  Outbound drafts
-                </Checkbox>
-                <p className="mt-1 text-xs text-muted">
-                  When your daily content batch is ready to review and post.
+                  Email me immediately whenever a fresh role matches my profile and keywords.
                 </p>
               </div>
             </div>

@@ -43,13 +43,12 @@ export const analyzeProduct = authed.input(AnalyzeProductSchema).handler(async (
 
   const scraped = await scrapeWebsite(input.url)
 
-  const prompt = `Analyze this product website content and return a JSON object with keys:
-"name": product name,
-"description": 2-sentence summary of what it does,
-"targetAudience": target customer profile,
-"keywords": array of 5 marketing keywords (e.g. ["saas", "cold email", "solopreneur"]),
-"targetSubreddits": array of 4 relevant subreddit names matching this product (e.g. ["r/SaaS", "r/SideProject", "r/webdev", "r/marketing"]),
-"socialPostTypes": array of 3 effective social media post types/angles for this SaaS (e.g. ["Launch Story & Lessons Learned", "Step-by-step Tutorial", "Problem-Solution Breakdown"]).
+  const prompt = `Analyze this job seeker's portfolio/profile website content and return a JSON object with keys:
+"name": concise target role or title (e.g. "Full-Stack TypeScript Engineer"),
+"description": 2-sentence summary of their experience, key work, and what roles fit them best,
+"targetAudience": short summary of the types of companies/teams hiring for this profile,
+"keywords": array of 5 concise skills or role keywords for finding hiring posts (e.g. ["react", "typescript", "full-stack", "node.js", "remote"]),
+"targetSubreddits": array of 4 relevant hiring subreddits (e.g. ["r/forhire", "r/hiring", "r/reactjobs", "r/remotedeveloperjobs"]).
 
 Title: ${scraped.title}
 Description: ${scraped.description}
@@ -131,12 +130,10 @@ export const createProject = authed.input(CreateProjectSchema).handler(async ({ 
     console.error(`🔴 createProject: background inbound fetch failed for project ${project.id}:`, err)
   })
 
-  // Immediately generate the first daily content batch (3 social + 1 article).
-  // Fire-and-forget: sets project.isGeneratingContent=true so the UI can show
-  // "generating your first batch..." while it runs.
-  generateDailyContentForProject(project.id).catch((err) => {
-    console.error(`🔴 createProject: background content generation failed for project ${project.id}:`, err)
-  })
+  // Daily SaaS content generation disabled — RecentJobs only scans for hiring posts.
+  // generateDailyContentForProject(project.id).catch((err) => {
+  //   console.error(`🔴 createProject: background content generation failed for project ${project.id}:`, err)
+  // })
 
   return project
 })

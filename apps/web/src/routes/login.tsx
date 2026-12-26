@@ -8,6 +8,7 @@ import { Input } from '#/components/Input'
 import { RiMailSendLine, RiArrowLeftLine } from 'react-icons/ri'
 import { authClient } from '#/lib/auth-client'
 import { getSession } from '#/lib/session'
+import { getPendingPortfolioUrl, sanitizeRedirectPath } from '#/lib/pending-portfolio'
 
 // ---------------------------------------------------------------------------
 // Zod schema
@@ -29,10 +30,11 @@ export const Route = createFileRoute('/login')({
   validateSearch: z.object({
     redirect: z.string().optional(),
   }),
-  beforeLoad: async () => {
+  beforeLoad: async ({ search }) => {
     const session = await getSession()
     if (session?.user) {
-      throw redirect({ to: '/dashboard' })
+      const target = sanitizeRedirectPath(search.redirect)
+      throw redirect({ href: target ?? '/dashboard' })
     }
   },
   component: LoginPage,
@@ -57,7 +59,11 @@ function GoogleLogo() {
 // ---------------------------------------------------------------------------
 function LoginPage() {
   const { redirect: redirectTo } = Route.useSearch()
-  const callbackURL = redirectTo ?? '/dashboard'
+  const safeRedirect = sanitizeRedirectPath(redirectTo)
+  const pendingUrl = typeof window !== 'undefined' ? getPendingPortfolioUrl() : null
+  const callbackURL =
+    safeRedirect ??
+    (pendingUrl ? `/dashboard/profile?url=${encodeURIComponent(pendingUrl)}` : '/dashboard')
   const [sent, setSent] = useState(false)
   const [sentTo, setSentTo] = useState('')
   const [serverError, setServerError] = useState<string | null>(null)

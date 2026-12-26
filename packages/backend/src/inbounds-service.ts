@@ -138,17 +138,19 @@ export async function fetchInboundsForProject(projectId: string): Promise<FetchI
       }
     }
 
-    // 1b. Fetch live tweets from X (Twitter) if X_HOST + X_KEY are set (RapidAPI scraper)
+    // 1b. Fetch live hiring tweets from X (Twitter) if X_HOST + X_KEY are set (RapidAPI scraper)
     if (env.X_HOST && env.X_KEY) {
       for (const kw of keywords) {
-        const tweets = await fetchXTweets(kw, { host: env.X_HOST, apiKey: env.X_KEY, minFollowers: 150 })
+        const query = /\bhiring\b/i.test(kw) ? kw : `hiring ${kw}`
+        const tweets = await fetchXTweets(query, { host: env.X_HOST, apiKey: env.X_KEY, minFollowers: 150 })
         rawCandidates.push(...tweets)
       }
     }
 
-    // 1c. Fetch live posts from LinkedIn (best-effort public search)
+    // 1c. Fetch live hiring posts from LinkedIn via Context.dev search
     for (const kw of keywords) {
-      const posts = await fetchLinkedInPosts(kw)
+      const query = /\bhiring\b/i.test(kw) ? kw : `hiring ${kw}`
+      const posts = await fetchLinkedInPosts(query)
       rawCandidates.push(...posts)
     }
 

@@ -9,7 +9,7 @@ export function PricingSection() {
           Simple, honest pricing
         </h2>
         <p className="mx-auto max-w-xl text-sm text-muted sm:text-base">
-          Choose whether to bring your own AI key or let us handle AI usage for you.
+          Be the first to message hiring managers. One landable interview pays for years of alerts.
         </p>
       </div>
 
