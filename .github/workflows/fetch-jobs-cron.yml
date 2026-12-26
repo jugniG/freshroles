@@ -1,0 +1,36 @@
+name: Fetch Fresh Jobs (Cron)
+
+on:
+  schedule:
+    # Runs every 3 hours (UTC)
+    - cron: '0 */3 * * *'
+  workflow_dispatch:
+
+jobs:
+  fetch-jobs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Trigger runFetchCycle
+        env:
+          API_URL: ${{ secrets.API_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          if [ -z "$API_URL" ]; then
+            echo "Error: API_URL repository secret is not set."
+            exit 1
+          fi
+          if [ -z "$CRON_SECRET" ]; then
+            echo "Error: CRON_SECRET repository secret is not set."
+            exit 1
+          fi
+
+          BASE_URL="${API_URL%/}"
+          echo "Calling POST ${BASE_URL}/api/rpc/runFetchCycle ..."
+
+          curl --fail-with-body --silent --show-error \
+            --max-time 300 \
+            -X POST "${BASE_URL}/api/rpc/runFetchCycle" \
+            -H "Content-Type: application/json" \
+            -H "x-cron-secret: ${CRON_SECRET}" \
+            -d '{}'
