@@ -28,9 +28,22 @@ jobs:
           BASE_URL="${API_URL%/}"
           echo "Calling POST ${BASE_URL}/api/rpc/runFetchCycle ..."
 
-          curl --fail-with-body --silent --show-error \
+          RESPONSE=$(curl --silent --show-error \
             --max-time 300 \
+            -w "\n__HTTP_STATUS__:%{http_code}\n__FINAL_URL__:%{url_effective}" \
             -X POST "${BASE_URL}/api/rpc/runFetchCycle" \
             -H "Content-Type: application/json" \
             -H "x-cron-secret: ${CRON_SECRET}" \
-            -d '{}'
+            -d '{}')
+
+          HTTP_STATUS=$(echo "$RESPONSE" | sed -n 's/^__HTTP_STATUS__://p')
+          BODY=$(echo "$RESPONSE" | sed '/^__HTTP_STATUS__:/d;/^__FINAL_URL__:/d')
+
+          echo "HTTP Status: ${HTTP_STATUS}"
+          echo "Response body:"
+          echo "$BODY"
+
+          if [ "$HTTP_STATUS" != "200" ]; then
+            echo "Error: Expected HTTP 200 but got ${HTTP_STATUS}."
+            exit 1
+          fi
