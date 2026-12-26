@@ -121,7 +121,7 @@ function DemoDashboard({
               <div>
                 <h1 className="text-2xl font-bold tracking-tight text-ink">Fresh Hiring Posts</h1>
                 <p className="mt-1 text-sm text-muted">
-                  Newly posted roles across Reddit, X, and LinkedIn — reach out before the crowd applies
+                  Newly posted jobs &amp; internships across Reddit, X, and LinkedIn — reach out before the crowd applies
                 </p>
               </div>
             </div>
@@ -477,7 +477,7 @@ function Home() {
               style={{ animation: 'dot-pulse 2.2s ease-in-out infinite' }}
             />
             <span className="text-center text-[11px] font-semibold uppercase leading-[13px] tracking-[2px]" style={TITLE_GRADIENT}>
-              New hiring posts emailed every few hours
+              New jobs &amp; internships emailed every few hours
             </span>
           </div>
 
@@ -549,7 +549,7 @@ function Home() {
             <span className="mx-0.5 inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#FF6F59]/12 text-[#FF6F59] align-middle -translate-y-[1px]">
               <RiMailLine className="h-3.5 w-3.5" />
             </span>{' '}
-            new job posts every few hours — so you always reach out first.
+            new job &amp; internship posts every few hours — so you always reach out first.
           </p>
 
           {/* CTA row: Portfolio URL input */}
@@ -586,7 +586,7 @@ function Home() {
                 disabled={isSubmittingUrl}
                 className="flex h-[44px] shrink-0 cursor-pointer items-center justify-center gap-2.5 rounded-full bg-[#FF6F59] px-6 text-[13px] font-semibold text-white shadow-[0_8px_20px_rgba(255,111,89,0.2)] transition-all duration-200 hover:-translate-y-px hover:bg-[#F87563] hover:shadow-[0_10px_24px_rgba(255,111,89,0.28)] disabled:cursor-not-allowed disabled:opacity-70"
               >
-                {isSubmittingUrl ? 'Checking…' : 'Find jobs'}
+                {isSubmittingUrl ? 'Checking…' : 'Find roles'}
                 {!isSubmittingUrl && <span className="text-[17px] leading-none">→</span>}
               </button>
             </div>
@@ -658,7 +658,7 @@ function Home() {
               Most of the time, you are just late in line.
             </h2>
             <p className="mt-4 text-[16px] leading-[26px] text-[#806F69]">
-              Reach out to recruiters and founders as soon as they post about a role, before hundreds of resumes pile up.
+              Reach out to recruiters and founders as soon as they post a job or internship, before hundreds of resumes pile up.
             </p>
           </div>
 
@@ -672,7 +672,7 @@ function Home() {
               {
                 step: '02',
                 title: 'We match hiring posts',
-                desc: 'We scrape your portfolio via Context.dev and search LinkedIn, X, and Reddit using your exact keywords.',
+                desc: 'We scrape your portfolio via Context.dev and search LinkedIn, X, and Reddit for jobs & internships using your exact keywords.',
               },
               {
                 step: '03',

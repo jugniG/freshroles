@@ -31,7 +31,7 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
       {
         name: 'description',
         content:
-          'Increase your chance of getting shortlisted by 90% by reaching out first. We scan Reddit, X, and LinkedIn for fresh hiring posts powered by Context.dev and email you new openings every few hours.',
+          'Increase your chance of getting shortlisted by 90% by reaching out first. We scan Reddit, X, and LinkedIn for fresh job and internship posts powered by Context.dev and email you new openings every few hours.',
       },
       {
         property: 'og:title',
@@ -40,7 +40,7 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
       {
         property: 'og:description',
         content:
-          'Increase your chance of getting shortlisted by 90% by reaching out first. Get emailed fresh hiring posts every few hours before everyone else applies.',
+          'Increase your chance of getting shortlisted by 90% by reaching out first. Get emailed fresh job and internship posts every few hours before everyone else applies.',
       },
       {
         property: 'og:type',
@@ -77,7 +77,7 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
       {
         name: 'twitter:description',
         content:
-          'Increase your chance of getting shortlisted by 90% by reaching out first. Get emailed fresh hiring posts every few hours before everyone else applies.',
+          'Increase your chance of getting shortlisted by 90% by reaching out first. Get emailed fresh job and internship posts every few hours before everyone else applies.',
       },
     ],
     links: [
