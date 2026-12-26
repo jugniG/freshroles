@@ -52,11 +52,11 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
       },
       {
         property: 'og:image:width',
-        content: '1265',
+        content: '855',
       },
       {
         property: 'og:image:height',
-        content: '714',
+        content: '457',
       },
       {
         property: 'og:image:type',
