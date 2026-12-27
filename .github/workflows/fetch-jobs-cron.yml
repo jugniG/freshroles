@@ -28,7 +28,7 @@ jobs:
           BASE_URL="${API_URL%/}"
           echo "Calling POST ${BASE_URL}/api/rpc/runFetchCycle ..."
 
-          RESPONSE=$(curl --silent --show-error \
+          RESPONSE=$(curl -L --post301 --post302 --post303 --silent --show-error \
             --max-time 300 \
             -w "\n__HTTP_STATUS__:%{http_code}\n__FINAL_URL__:%{url_effective}" \
             -X POST "${BASE_URL}/api/rpc/runFetchCycle" \
