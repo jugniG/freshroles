@@ -535,37 +535,6 @@ function Home() {
               See how it works
             </a>
           </div>
-
-          {/* Microcopy */}
-          <p
-            className="mt-[16px] text-xs tracking-[0.1px] text-[#AA9690]"
-            style={{ animation: 'hero-rise 0.6s ease-out 0.2s both' }}
-          >
-            Free to try · Powered by Context.dev · LinkedIn, X &amp; Reddit
-          </p>
-        </div>
-
-        {/* Product preview shell */}
-        <div className="relative mx-auto max-w-[1100px] px-6 pb-16">
-          <div className="overflow-hidden rounded-[22px] border border-[#E9D4CD] bg-[#FFFCFA] shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_2px_5px_rgba(80,45,35,0.05),0_12px_24px_-6px_rgba(80,45,35,0.06),0_32px_80px_-16px_rgba(80,45,35,0.12)]">
-            <div className="flex h-10 items-center justify-between border-b border-[#F0DDD7] px-5">
-              <div className="flex items-center gap-3">
-                <div className="flex items-center gap-[6px]">
-                  <span className="h-[7px] w-[7px] rounded-full bg-[#FF6F59]" />
-                  <span className="h-[7px] w-[7px] rounded-full bg-[#F5C78E]" />
-                  <span className="h-[7px] w-[7px] rounded-full bg-[#9FCE9F]" />
-                </div>
-                <span className="ml-2 text-[10px] font-semibold uppercase tracking-[1px] text-[#B39B93]">
-                  recentjobs<span className="text-[#D9C6BE]"> /</span> workspace
-                </span>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="h-[7px] w-[7px] rounded-full bg-[#7BC77B]" />
-                <span className="text-[10px] font-medium text-[#9A8B85]">live · Context.dev search</span>
-              </div>
-            </div>
-            <DemoDashboard tab={demoTab} onTabChange={setDemoTab} />
-          </div>
         </div>
       </section>
 
@@ -641,6 +610,31 @@ function Home() {
             >
               Paste your portfolio link <span className="text-base leading-none">↑</span>
             </a>
+          </div>
+        </div>
+      </section>
+
+      {/* Product preview shell */}
+      <section className="relative border-t border-[#F2E8E3] py-16">
+        <div className="mx-auto max-w-[1100px] px-6">
+          <div className="overflow-hidden rounded-[22px] border border-[#E9D4CD] bg-[#FFFCFA] shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_2px_5px_rgba(80,45,35,0.05),0_12px_24px_-6px_rgba(80,45,35,0.06),0_32px_80px_-16px_rgba(80,45,35,0.12)]">
+            <div className="flex h-10 items-center justify-between border-b border-[#F0DDD7] px-5">
+              <div className="flex items-center gap-3">
+                <div className="flex items-center gap-[6px]">
+                  <span className="h-[7px] w-[7px] rounded-full bg-[#FF6F59]" />
+                  <span className="h-[7px] w-[7px] rounded-full bg-[#F5C78E]" />
+                  <span className="h-[7px] w-[7px] rounded-full bg-[#9FCE9F]" />
+                </div>
+                <span className="ml-2 text-[10px] font-semibold uppercase tracking-[1px] text-[#B39B93]">
+                  recentjobs<span className="text-[#D9C6BE]"> /</span> workspace
+                </span>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="h-[7px] w-[7px] rounded-full bg-[#7BC77B]" />
+                <span className="text-[10px] font-medium text-[#9A8B85]">live · Context.dev search</span>
+              </div>
+            </div>
+            <DemoDashboard tab={demoTab} onTabChange={setDemoTab} />
           </div>
         </div>
       </section>
