@@ -9,7 +9,7 @@ export interface NotificationUser {
   notifyNewLeads: boolean
 }
 
-const FROM_EMAIL = 'RecentJobs <noreply@opencmo.site>'
+const FROM_EMAIL = 'RecentJobs <noreply@stakefit.live>'
 
 /**
  * Sends one batched email per project listing all new valid leads found in a fetch
