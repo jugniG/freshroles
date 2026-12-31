@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { Tabs, Tab } from '@heroui/react'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useMemo, useState } from 'react'
 import type { CSSProperties } from 'react'
 import {
   RiInboxLine,
@@ -287,9 +287,6 @@ function Home() {
   const [portfolioUrl, setPortfolioUrl] = useState('')
   const [portfolioError, setPortfolioError] = useState<string | null>(null)
   const [isSubmittingUrl, setIsSubmittingUrl] = useState(false)
-  const titleRef = useRef<HTMLHeadingElement>(null)
-  const gradLine1Ref = useRef<HTMLSpanElement>(null)
-  const gradLine2Ref = useRef<HTMLSpanElement>(null)
 
   const handlePortfolioSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -325,44 +322,6 @@ function Home() {
       setIsSubmittingUrl(false)
     }
   }
-
-  useEffect(() => {
-    const gradLine1 = gradLine1Ref.current
-    const gradLine2 = gradLine2Ref.current
-    if (!gradLine1 || !gradLine2) return
-
-    let raf = 0
-    let startTime = 0
-    const duration = 3200
-    let line1Share = 0.58
-
-    const applySweeps = (p: number) => {
-      const line1Sweep = Math.min(1, p / line1Share)
-      const line2Sweep = Math.min(1, Math.max(0, (p - line1Share) / (1 - line1Share)))
-      gradLine1.style.setProperty('--sweep-1', `${(line1Sweep * 100).toFixed(2)}%`)
-      gradLine2.style.setProperty('--sweep-2', `${(line2Sweep * 100).toFixed(2)}%`)
-    }
-
-    const tick = (now: number) => {
-      if (!startTime) startTime = now
-      const t = Math.min(1, (now - startTime) / duration)
-      const p = 1 - Math.pow(1 - t, 2)
-      applySweeps(p)
-      if (t < 1) raf = requestAnimationFrame(tick)
-    }
-
-    const timer = setTimeout(() => {
-      const l1 = gradLine1.getBoundingClientRect().width
-      const l2 = gradLine2.getBoundingClientRect().width
-      if (l1 + l2 > 0) line1Share = l1 / (l1 + l2)
-      raf = requestAnimationFrame(tick)
-    }, 0)
-
-    return () => {
-      clearTimeout(timer)
-      cancelAnimationFrame(raf)
-    }
-  }, [])
 
   return (
     <div className="min-h-screen bg-[#FFFAF7] text-[#332A28]">
@@ -483,47 +442,13 @@ function Home() {
 
           {/* Headline */}
           <h1
-            ref={titleRef}
-            className="relative mx-auto flex flex-col items-center gap-y-2 text-[clamp(36px,6.2vw,70px)] font-medium leading-[1.14] tracking-[-2px]"
-            style={{ fontFamily: "'Recoleta', serif", animation: 'hero-rise 0.6s ease-out 0.05s both' }}
+            className="mx-auto flex flex-col items-center text-[clamp(40px,6.4vw,76px)] font-normal leading-[1.05] tracking-[-0.025em] text-[#2A2321]"
+            style={{ fontFamily: "'Instrument Serif', Georgia, serif", animation: 'hero-rise 0.6s ease-out 0.05s both' }}
           >
-            {/* Layer 1: dark base text */}
-            <span className="text-[#332A28]">Increase your shortlisting</span>
-            <span className="text-[#332A28]">
-              percentage by 90
-              <span style={{ fontFamily: "'Instrument Serif', Georgia, serif" }}>%</span>
-            </span>
-
-            {/* Layer 2: gradient overlay, revealed by the sweep (per-line, reading order) */}
-            <span
-              aria-hidden
-              className="pointer-events-none absolute inset-0 hidden flex-col items-center gap-y-2 sm:flex"
-            >
-              <span
-                ref={gradLine1Ref}
-                style={{
-                  ...TITLE_GRADIENT,
-                  maskImage:
-                    'linear-gradient(to right, black 0%, black var(--sweep-1, 0%), transparent var(--sweep-1, 0%), transparent 100%)',
-                  WebkitMaskImage:
-                    'linear-gradient(to right, black 0%, black var(--sweep-1, 0%), transparent var(--sweep-1, 0%), transparent 100%)',
-                }}
-              >
-                Increase your shortlisting
-              </span>
-              <span
-                ref={gradLine2Ref}
-                style={{
-                  ...TITLE_GRADIENT,
-                  maskImage:
-                    'linear-gradient(to right, black 0%, black var(--sweep-2, 0%), transparent var(--sweep-2, 0%), transparent 100%)',
-                  WebkitMaskImage:
-                    'linear-gradient(to right, black 0%, black var(--sweep-2, 0%), transparent var(--sweep-2, 0%), transparent 100%)',
-                }}
-              >
-                percentage by 90
-                <span style={{ fontFamily: "'Instrument Serif', Georgia, serif" }}>%</span>
-              </span>
+            <span>Increase your shortlisting</span>
+            <span>
+              percentage by{' '}
+              <em className="italic text-[#F2634D]">90%</em>
             </span>
           </h1>
 
