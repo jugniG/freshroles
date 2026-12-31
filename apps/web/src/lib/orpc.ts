@@ -9,8 +9,6 @@ import type { RouterClient } from '@orpc/server'
 
 import router from '@repo/backend/router'
 
-const apiBaseUrl = import.meta.env.VITE_API_URL || 'https://api.opencmo.site'
-
 const getORPCClient = createIsomorphicFn()
   .server(() =>
     createRouterClient(router, {
@@ -21,7 +19,7 @@ const getORPCClient = createIsomorphicFn()
   )
   .client((): RouterClient<typeof router> => {
     const link = new RPCLink({
-      url: `${apiBaseUrl}/api/rpc`,
+      url: `${window.location.origin}/api/rpc`,
       fetch: (request, init) =>
         fetch(request, {
           ...init,
