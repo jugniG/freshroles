@@ -40,7 +40,7 @@ export const auth = betterAuth({
       sendMagicLink: async ({ email, url }) => {
         const resend = new Resend(env.RESEND_API_KEY)
         const { error } = await resend.emails.send({
-          from: 'noreply@chatcash.live',
+          from: 'RecentJobs <noreply@opencmo.site>',
           to: email,
           subject: 'Your magic link',
           html: `<p>Click the link below to sign in:</p><a href="${url}">${url}</a>`,
